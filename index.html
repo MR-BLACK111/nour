@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>لنور</title>
+  <style>
+    @font-face{font-family:InterVar;src:local('Inter'), local('Noto Sans Arabic');}
+    html,body{height:100%;margin:0;padding:0;direction:rtl}
+    body{
+      background:radial-gradient(600px 300px at 50% 35%, rgba(128,0,128,0.06), transparent), #000;
+      display:flex;align-items:center;justify-content:center;
+      color:#fff;font-family:InterVar, 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif;
+      -webkit-font-smoothing:antialiased;
+    }
+    .wrap{max-width:920px;padding:40px 28px;text-align:center}
+    .message{
+      font-size:34px;line-height:1.3;font-weight:800;letter-spacing:0.6px;
+      display:inline-block;padding:28px 34px;border-radius:12px;position:relative;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.006));
+      box-shadow:0 30px 80px rgba(0,0,0,0.7), 0 6px 30px rgba(128,0,128,0.06);
+      border:1px solid rgba(255,255,255,0.03);
+      color:#fff;
+    }
+    .line{display:block;opacity:0;white-space:pre-wrap}
+    .cursor{display:inline-block;width:6px;height:26px;background:#fff;margin-right:6px;vertical-align:middle;opacity:1;animation:blink 1s steps(1) infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    .signature{margin-top:18px;opacity:0;font-weight:700;font-size:18px;color:#ffd6ea}
+    .heart{display:inline-block;margin-left:8px;transform:translateY(2px);opacity:0}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+    /* human touch: slight flicker then steady */
+    @keyframes gentleFlicker{0%{opacity:0.98}6%{opacity:0.95}12%{opacity:0.99}100%{opacity:1}}
+    .message{animation:gentleFlicker 6s linear infinite}
+
+    @media(max-width:600px){.message{font-size:22px;padding:22px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="message" role="article" aria-live="polite">
+      <span class="cursor" id="cursor" aria-hidden="true"></span>
+      <span class="line" id="line1"> </span>
+      <span class="line" id="line2"> </span>
+      <div class="signature" id="sig">يوسف !<span class="heart" id="heart">❤️</span></div>
+    </div>
+  </div>
+
+  <script>
+    // the exact lines to show (kept as you asked)
+    const lines = [
+      'انا بحبك وهفضل معاكي وعمري ما هسيبك',
+      'وكسم اي حد يفكر يفرقنا'
+    ];
+
+    const speed = 45; // typing speed ms per char
+    const lineEls = [document.getElementById('line1'), document.getElementById('line2')];
+    const cursor = document.getElementById('cursor');
+    const sig = document.getElementById('sig');
+    const heart = document.getElementById('heart');
+
+    // type one line then next, with small human-like pauses
+    async function typeLines(){
+      for(let i=0;i<lines.length;i++){
+        await typeLine(lines[i], lineEls[i]);
+        await pause(420 + Math.random()*300);
+      }
+      // done typing: hide cursor, reveal signature
+      cursor.style.opacity = '0';
+      sig.style.opacity = '1';
+      heart.style.opacity = '1';
+      heart.style.animation = 'pulse 700ms ease-in-out 2';
+    }
+
+    function typeLine(text, el){
+      return new Promise(resolve=>{
+        el.textContent = '';
+        el.style.opacity = '1';
+        let i=0;
+        function step(){
+          if(i<text.length){
+            el.textContent += text[i];
+            i++;
+            // slight random extra delay for commas/words to feel human
+            const extra = (text[i-1] === ' ')? Math.random()*120 : 0;
+            setTimeout(step, speed + extra);
+          } else resolve();
+        }
+        setTimeout(step, 120);
+      })
+    }
+
+    function pause(ms){return new Promise(r=>setTimeout(r,ms))}
+
+    // start after tiny delay so it feels intentional
+    setTimeout(()=>{ typeLines() }, 700);
+
+    // accessibility: stop animation if user prefers reduced motion
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if(mq.matches){
+      // show full text immediately
+      document.getElementById('line1').textContent = lines[0];
+      document.getElementById('line2').textContent = lines[1];
+      cursor.style.display = 'none';
+      sig.style.opacity = '1'; heart.style.opacity='1';
+    }
+  </script>
+</body>
+</html>
